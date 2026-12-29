@@ -1,16 +1,17 @@
 package com.otilm.provisioning.rabbitmq.config;
 
 import jakarta.servlet.FilterChain;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 class ApiKeyFilterTest {
 
@@ -29,16 +30,14 @@ class ApiKeyFilterTest {
     void constructor_throwsIllegalStateException_whenApiKeyIsNull() {
         var properties = properties(null, List.of());
 
-        assertThatThrownBy(() -> new ApiKeyFilter(properties))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new ApiKeyFilter(properties)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test
     void constructor_throwsIllegalStateException_whenApiKeyIsBlank() {
         var properties = properties("   ", List.of());
 
-        assertThatThrownBy(() -> new ApiKeyFilter(properties))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> new ApiKeyFilter(properties)).isInstanceOf(IllegalStateException.class);
     }
 
     @Test

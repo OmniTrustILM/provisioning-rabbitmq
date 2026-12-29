@@ -1,13 +1,12 @@
 package com.otilm.provisioning.rabbitmq.service;
 
+import java.util.Map;
 import org.springframework.amqp.core.BindingBuilder;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
 
 @Component
 class RabbitAdminSupport {
@@ -27,11 +26,9 @@ class RabbitAdminSupport {
     }
 
     void declareBinding(String queueName, String exchange, String routingKey) {
-        rabbitAdmin.declareBinding(
-                BindingBuilder.bind(new Queue(queueName))
-                        .to(new TopicExchange(exchange))
-                        .with(routingKey)
-        );
+        rabbitAdmin
+                .declareBinding(
+                        BindingBuilder.bind(new Queue(queueName)).to(new TopicExchange(exchange)).with(routingKey));
     }
 
     void deleteQueue(String name) {

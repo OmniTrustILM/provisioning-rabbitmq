@@ -4,8 +4,8 @@ import com.otilm.provisioning.rabbitmq.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
@@ -21,8 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(TestcontainersConfiguration.class)
 @TestPropertySource(properties = {
         "app.security.api-key-enabled=true",
-        "app.security.api-key=" + QueueProvisioningControllerIT.API_KEY
-})
+        "app.security.api-key=" + QueueProvisioningControllerIT.API_KEY})
 class QueueProvisioningControllerIT {
 
     public static final String API_KEY = "test-api-key";
@@ -35,7 +34,8 @@ class QueueProvisioningControllerIT {
 
     @Test
     void provisionQueue_returns201() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -60,13 +60,15 @@ class QueueProvisioningControllerIT {
                 }
                 """;
 
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -89,7 +91,8 @@ class QueueProvisioningControllerIT {
 
     @Test
     void provisionQueue_returns409_whenQueueExistsWithDifferentArguments() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -102,7 +105,8 @@ class QueueProvisioningControllerIT {
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -118,7 +122,8 @@ class QueueProvisioningControllerIT {
 
     @Test
     void provisionQueue_returns400_whenNameIsMissing() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -132,7 +137,8 @@ class QueueProvisioningControllerIT {
 
     @Test
     void deleteQueue_returns204_forExistingQueue() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -144,21 +150,22 @@ class QueueProvisioningControllerIT {
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(delete("/api/v1/queues/it-q-to-delete")
-                        .header("X-API-Key", API_KEY))
+        mockMvc
+                .perform(delete("/api/v1/queues/it-q-to-delete").header("X-API-Key", API_KEY))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deleteQueue_returns204_evenWhenQueueDoesNotExist() throws Exception {
-        mockMvc.perform(delete("/api/v1/queues/nonexistent-queue")
-                        .header("X-API-Key", API_KEY))
+        mockMvc
+                .perform(delete("/api/v1/queues/nonexistent-queue").header("X-API-Key", API_KEY))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void deleteQueue_isIdempotent() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -170,32 +177,30 @@ class QueueProvisioningControllerIT {
                                 """))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(delete("/api/v1/queues/it-q-double-delete")
-                        .header("X-API-Key", API_KEY))
+        mockMvc
+                .perform(delete("/api/v1/queues/it-q-double-delete").header("X-API-Key", API_KEY))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(delete("/api/v1/queues/it-q-double-delete")
-                        .header("X-API-Key", API_KEY))
+        mockMvc
+                .perform(delete("/api/v1/queues/it-q-double-delete").header("X-API-Key", API_KEY))
                 .andExpect(status().isNoContent());
     }
 
     @Test
     void anyRequest_returns401_withoutApiKey() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "core-0",
-                                  "exchange": "ilm-proxy",
-                                  "routingKey": "proxymessage.*.core-0"
-                                }
-                                """))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(post("/api/v1/queues").contentType(MediaType.APPLICATION_JSON).content("""
+                {
+                  "name": "core-0",
+                  "exchange": "ilm-proxy",
+                  "routingKey": "proxymessage.*.core-0"
+                }
+                """)).andExpect(status().isUnauthorized());
     }
 
     @Test
     void anyRequest_returns401_withWrongApiKey() throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", "wrong-key")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -209,7 +214,8 @@ class QueueProvisioningControllerIT {
     }
 
     private void provisionQueue(String queueName, String routingKey) throws Exception {
-        mockMvc.perform(post("/api/v1/queues")
+        mockMvc
+                .perform(post("/api/v1/queues")
                         .header("X-API-Key", API_KEY)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

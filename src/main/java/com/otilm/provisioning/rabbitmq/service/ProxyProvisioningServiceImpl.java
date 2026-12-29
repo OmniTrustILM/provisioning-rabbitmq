@@ -6,13 +6,12 @@ import com.otilm.provisioning.rabbitmq.model.Command;
 import com.otilm.provisioning.rabbitmq.model.InstallationInstructions;
 import com.samskivert.mustache.Mustache;
 import com.samskivert.mustache.Template;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ProxyProvisioningServiceImpl implements ProxyProvisioningService {
@@ -24,17 +23,14 @@ public class ProxyProvisioningServiceImpl implements ProxyProvisioningService {
     private final ProxyConfigProperties proxyConfig;
     private final Template helmInstallTemplate;
 
-    public ProxyProvisioningServiceImpl(
-            RabbitAdminSupport rabbitAdminSupport,
-            ProxyConfigTokenGenerator tokenGenerator,
-            Mustache.Compiler mustacheCompiler,
-            ProxyConfigProperties proxyConfig) throws IOException {
+    public ProxyProvisioningServiceImpl(RabbitAdminSupport rabbitAdminSupport, ProxyConfigTokenGenerator tokenGenerator,
+            Mustache.Compiler mustacheCompiler, ProxyConfigProperties proxyConfig) throws IOException {
         this.rabbitAdminSupport = rabbitAdminSupport;
         this.tokenGenerator = tokenGenerator;
         this.proxyConfig = proxyConfig;
 
-        try (var reader = new InputStreamReader(
-                proxyConfig.helmInstallTemplate().getInputStream(), StandardCharsets.UTF_8)) {
+        try (var reader = new InputStreamReader(proxyConfig.helmInstallTemplate().getInputStream(),
+                StandardCharsets.UTF_8)) {
             this.helmInstallTemplate = mustacheCompiler.compile(reader);
         }
     }
@@ -45,13 +41,15 @@ public class ProxyProvisioningServiceImpl implements ProxyProvisioningService {
 
         var requestRoutingKey = proxyConfig.requestRoutingKeyPrefix() + proxyCode;
         rabbitAdminSupport.declareBinding(proxyCode, proxyConfig.exchange(), requestRoutingKey);
-        log.info("Provisioned queue '{}' with binding to '{}' (routing key: '{}')",
-                proxyCode, proxyConfig.exchange(), requestRoutingKey);
+        log
+                .info("Provisioned queue '{}' with binding to '{}' (routing key: '{}')", proxyCode,
+                        proxyConfig.exchange(), requestRoutingKey);
 
         var responseRoutingKey = proxyConfig.responseRoutingKeyPrefix() + proxyCode;
         rabbitAdminSupport.declareBinding(proxyConfig.responseQueue(), proxyConfig.exchange(), responseRoutingKey);
-        log.info("Provisioned response binding for queue '{}' to exchange '{}' with routing key '{}'",
-                proxyConfig.responseQueue(), proxyConfig.exchange(), responseRoutingKey);
+        log
+                .info("Provisioned response binding for queue '{}' to exchange '{}' with routing key '{}'",
+                        proxyConfig.responseQueue(), proxyConfig.exchange(), responseRoutingKey);
     }
 
     @Override
@@ -70,12 +68,8 @@ public class ProxyProvisioningServiceImpl implements ProxyProvisioningService {
             throw new QueueNotFoundException(proxyCode);
         }
 
-        var configData = new ProxyConfigData(
-                proxyConfig.amqpUrl(),
-                proxyConfig.username(),
-                proxyConfig.password(),
-                proxyCode,
-                proxyConfig.exchange());
+        var configData = new ProxyConfigData(proxyConfig.amqpUrl(), proxyConfig.username(), proxyConfig.password(),
+                proxyCode, proxyConfig.exchange());
 
         String token = tokenGenerator.generateToken(configData);
         String command = helmInstallTemplate.execute(new HelmInstallData(token));

@@ -5,18 +5,17 @@ import com.samskivert.mustache.Mustache;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.io.ByteArrayResource;
-
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 import java.util.Map;
+import javax.crypto.SecretKey;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.io.ByteArrayResource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,11 +35,11 @@ class ProxyConfigTokenGeneratorTest {
               topic_name: "{{exchange}}"
             """;
 
-    private static final SecretKey SIGNING_KEY =
-            Keys.hmacShaKeyFor("12345678901234567890123456789012".getBytes(StandardCharsets.UTF_8));
+    private static final SecretKey SIGNING_KEY = Keys
+            .hmacShaKeyFor("12345678901234567890123456789012".getBytes(StandardCharsets.UTF_8));
 
-    private static final ProxyConfigData SAMPLE_DATA = new ProxyConfigData(
-            "amqp://localhost:5672", "user", "pass", "my-queue", "my-exchange");
+    private static final ProxyConfigData SAMPLE_DATA = new ProxyConfigData("amqp://localhost:5672", "user", "pass",
+            "my-queue", "my-exchange");
 
     @Mock
     private ProxyTokenConfigProperties proxyTokenConfigProperties;
@@ -49,8 +48,8 @@ class ProxyConfigTokenGeneratorTest {
         when(proxyTokenConfigProperties.signingKey()).thenReturn(key);
         when(proxyTokenConfigProperties.subject()).thenReturn("proxy-config");
         when(proxyTokenConfigProperties.version()).thenReturn(1);
-        when(proxyTokenConfigProperties.configTemplate()).thenReturn(
-                new ByteArrayResource(TEMPLATE_CONTENT.getBytes(StandardCharsets.UTF_8)));
+        when(proxyTokenConfigProperties.configTemplate())
+                .thenReturn(new ByteArrayResource(TEMPLATE_CONTENT.getBytes(StandardCharsets.UTF_8)));
         return new ProxyConfigTokenGenerator(proxyTokenConfigProperties, Mustache.compiler());
     }
 
@@ -92,8 +91,7 @@ class ProxyConfigTokenGeneratorTest {
         SecretKey wrongKey = Keys.hmacShaKeyFor("wrong_key_wrong_key_wrong_key_ww".getBytes(StandardCharsets.UTF_8));
         var parser = Jwts.parser().verifyWith(wrongKey).build();
 
-        assertThatThrownBy(() -> parser.parseSignedClaims(token))
-                .isInstanceOf(SignatureException.class);
+        assertThatThrownBy(() -> parser.parseSignedClaims(token)).isInstanceOf(SignatureException.class);
     }
 
     @Test
@@ -103,9 +101,7 @@ class ProxyConfigTokenGeneratorTest {
         String token = gen.generateToken(SAMPLE_DATA, Duration.ofHours(1));
 
         var claims = Jwts.parser().unsecured().build().parseUnsecuredClaims(token).getPayload();
-        assertThat(claims.getExpiration())
-                .isNotNull()
-                .isAfter(Date.from(Instant.now()));
+        assertThat(claims.getExpiration()).isNotNull().isAfter(Date.from(Instant.now()));
     }
 
     @Test
