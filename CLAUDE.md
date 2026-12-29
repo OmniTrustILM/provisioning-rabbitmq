@@ -107,3 +107,15 @@ docker build -t ilm/provisioning-rabbitmq:latest .
 ```
 
 The image is Alpine-based with a jlink-trimmed runtime. The application lives in `/opt/provisioning-rabbitmq` and runs as the non-root `provisioning-rabbitmq` user (uid/gid 10001). The path and account are named after the component rather than the brand, so a future rebrand does not move them. `docker/` is copied into the image root, so `docker/opt/provisioning-rabbitmq/entry.sh` becomes the entrypoint.
+
+## Helm Chart
+
+The chart is in `deploy/charts/provisioning-rabbitmq` and is published as `oci://hub.omnitrustregistry.com/ilm-helm/provisioning-rabbitmq`. Its helm-unittest suites are in `tests/` inside the chart.
+
+```bash
+helm dependency build deploy/charts/provisioning-rabbitmq
+helm lint deploy/charts/provisioning-rabbitmq
+helm unittest deploy/charts/provisioning-rabbitmq   # requires the helm-unittest plugin
+```
+
+The umbrella chart `ilm` in `OmniTrustILM/helm-charts` reads values of this chart and uses the names `provisioning-rabbitmq-service` and `provisioning-rabbitmq-secret`. Renaming one of them breaks the umbrella without an error here.
