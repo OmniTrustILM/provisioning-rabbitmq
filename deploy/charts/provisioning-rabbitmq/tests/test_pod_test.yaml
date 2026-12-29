@@ -19,3 +19,10 @@ tests:
           path: metadata.labels["app.kubernetes.io/name"]
       - notExists:
           path: metadata.labels["app.kubernetes.io/instance"]
+
+  - it: the test pod fails when the health endpoint answers with an HTTP error
+    template: templates/tests/test-connection.yaml
+    asserts:
+      - matchRegex:
+          path: spec.containers[0].command[2]
+          pattern: curl .*--fail .*/actuator/health
