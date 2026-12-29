@@ -162,18 +162,18 @@ class ProxyProvisioningControllerIT {
     class WithApiKeyDisabledIT {
 
         @Autowired
-        private MockMvc mockMvc;
+        private MockMvc openMockMvc;
 
         @Test
         void anyRequest_returns2xx_withoutApiKeyHeader() throws Exception {
-            mockMvc.perform(post("/api/v1/proxies").contentType(MediaType.APPLICATION_JSON).content("""
+            openMockMvc.perform(post("/api/v1/proxies").contentType(MediaType.APPLICATION_JSON).content("""
                     {"proxyCode": "NO_AUTH_DISABLED"}
                     """)).andExpect(status().isCreated());
         }
 
         @Test
         void anyRequest_returns2xx_withAnyApiKeyHeader() throws Exception {
-            mockMvc
+            openMockMvc
                     .perform(post("/api/v1/proxies")
                             .header("X-API-Key", "any-random-key")
                             .contentType(MediaType.APPLICATION_JSON)
