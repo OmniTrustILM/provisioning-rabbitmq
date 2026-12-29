@@ -2,6 +2,8 @@ package com.otilm.provisioning.rabbitmq.service;
 
 import com.otilm.provisioning.rabbitmq.exception.QueueAlreadyExistsException;
 import com.otilm.provisioning.rabbitmq.model.QueueRequest;
+import java.io.IOException;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -10,13 +12,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.AmqpIOException;
 
-import java.io.IOException;
-import java.util.Map;
-
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
 class QueueProvisioningServiceImplTest {
@@ -42,10 +43,7 @@ class QueueProvisioningServiceImplTest {
 
     @Test
     void provisionQueue_declaresBindingWithRoutingKeyAndExchange() {
-        var request = new QueueRequest()
-                .name("core-0")
-                .exchange("ilm-proxy")
-                .routingKey("proxymessage.*.core-0");
+        var request = new QueueRequest().name("core-0").exchange("ilm-proxy").routingKey("proxymessage.*.core-0");
 
         queueProvisioningService.provisionQueue(request);
 
@@ -54,10 +52,7 @@ class QueueProvisioningServiceImplTest {
 
     @Test
     void provisionQueue_withNoPropertiesSet_passesEmptyMapToHelper() {
-        var request = new QueueRequest()
-                .name("core-0")
-                .exchange("ilm-proxy")
-                .routingKey("proxymessage.*.core-0");
+        var request = new QueueRequest().name("core-0").exchange("ilm-proxy").routingKey("proxymessage.*.core-0");
 
         queueProvisioningService.provisionQueue(request);
 
@@ -67,12 +62,10 @@ class QueueProvisioningServiceImplTest {
 
     @Test
     void provisionQueue_throwsQueueAlreadyExistsException_onPreconditionFailed() {
-        var request = new QueueRequest()
-                .name("core-0")
-                .exchange("ilm-proxy")
-                .routingKey("proxymessage.*.core-0");
+        var request = new QueueRequest().name("core-0").exchange("ilm-proxy").routingKey("proxymessage.*.core-0");
         doThrow(new AmqpIOException(new IOException("PRECONDITION_FAILED - inequivalent arg 'x-expires'")))
-                .when(rabbitAdminSupport).declareQueue(any(), any());
+                .when(rabbitAdminSupport)
+                .declareQueue(any(), any());
 
         assertThatThrownBy(() -> queueProvisioningService.provisionQueue(request))
                 .isInstanceOf(QueueAlreadyExistsException.class)
@@ -82,12 +75,10 @@ class QueueProvisioningServiceImplTest {
 
     @Test
     void provisionQueue_throwsQueueAlreadyExistsException_whenTopLevelMessageContainsPreconditionFailed() {
-        var request = new QueueRequest()
-                .name("core-0")
-                .exchange("ilm-proxy")
-                .routingKey("proxymessage.*.core-0");
+        var request = new QueueRequest().name("core-0").exchange("ilm-proxy").routingKey("proxymessage.*.core-0");
         doThrow(new AmqpException("PRECONDITION_FAILED - inequivalent arg"))
-                .when(rabbitAdminSupport).declareQueue(any(), any());
+                .when(rabbitAdminSupport)
+                .declareQueue(any(), any());
 
         assertThatThrownBy(() -> queueProvisioningService.provisionQueue(request))
                 .isInstanceOf(QueueAlreadyExistsException.class);
@@ -95,15 +86,12 @@ class QueueProvisioningServiceImplTest {
 
     @Test
     void provisionQueue_rethrowsOtherAmqpExceptions() {
-        var request = new QueueRequest()
-                .name("core-0")
-                .exchange("ilm-proxy")
-                .routingKey("proxymessage.*.core-0");
+        var request = new QueueRequest().name("core-0").exchange("ilm-proxy").routingKey("proxymessage.*.core-0");
         doThrow(new AmqpIOException(new IOException("CONNECTION_REFUSED")))
-                .when(rabbitAdminSupport).declareQueue(any(), any());
+                .when(rabbitAdminSupport)
+                .declareQueue(any(), any());
 
-        assertThatThrownBy(() -> queueProvisioningService.provisionQueue(request))
-                .isInstanceOf(AmqpIOException.class);
+        assertThatThrownBy(() -> queueProvisioningService.provisionQueue(request)).isInstanceOf(AmqpIOException.class);
     }
 
     @Test
@@ -113,13 +101,12 @@ class QueueProvisioningServiceImplTest {
                 .exchange("missing-exchange")
                 .routingKey("proxymessage.*.core-0");
         var failure = new AmqpException("NOT_FOUND - no exchange 'missing-exchange'");
-        doThrow(failure).when(rabbitAdminSupport)
-                .declareBinding("core-0", "missing-exchange", "proxymessage.*.core-0");
+        doThrow(failure).when(rabbitAdminSupport).declareBinding("core-0", "missing-exchange", "proxymessage.*.core-0");
 
         assertThatThrownBy(() -> queueProvisioningService.provisionQueue(request))
                 .isInstanceOf(AmqpException.class)
-                .hasMessage("Failed to bind queue 'core-0' to exchange 'missing-exchange' " +
-                        "with routing key 'proxymessage.*.core-0'; queue may exist without the requested binding")
+                .hasMessage("Failed to bind queue 'core-0' to exchange 'missing-exchange' "
+                        + "with routing key 'proxymessage.*.core-0'; queue may exist without the requested binding")
                 .hasCause(failure);
         verify(rabbitAdminSupport, never()).deleteQueue(any());
     }

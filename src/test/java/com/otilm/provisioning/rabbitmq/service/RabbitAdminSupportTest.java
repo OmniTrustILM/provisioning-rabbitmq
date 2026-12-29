@@ -1,5 +1,6 @@
 package com.otilm.provisioning.rabbitmq.service;
 
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -10,8 +11,6 @@ import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.core.QueueInformation;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
-
-import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
@@ -77,8 +76,7 @@ class RabbitAdminSupportTest {
 
     @Test
     void queueExists_returnsTrueWhenQueueFound() {
-        when(rabbitAdmin.getQueueInfo("core-0"))
-                .thenReturn(new QueueInformation("core-0", 0, 0));
+        when(rabbitAdmin.getQueueInfo("core-0")).thenReturn(new QueueInformation("core-0", 0, 0));
         assertThat(rabbitAdminSupport.queueExists("core-0")).isTrue();
     }
 

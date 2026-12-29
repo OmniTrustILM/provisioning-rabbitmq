@@ -4,6 +4,10 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -13,11 +17,6 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 import org.springframework.web.util.ContentCachingResponseWrapper;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
-import java.util.regex.Pattern;
 
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -29,8 +28,8 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     static final String MDC_KEY = "correlationId";
     private static final int MAX_BODY_LENGTH = 1000;
     /**
-     * One byte beyond the logged maximum, so a body that exceeds the limit is still
-     * recognisable as truncated while the cache stays bounded.
+     * One byte beyond the logged maximum, so a body that exceeds the limit is still recognisable as truncated while the
+     * cache stays bounded.
      */
     static final int CONTENT_CACHE_LIMIT = MAX_BODY_LENGTH + 1;
     private static final Pattern CONTROL_CHARACTERS = Pattern.compile("\\p{Cntrl}");
@@ -102,10 +101,9 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     }
 
     /**
-     * Replaces control characters in request-derived values so that a caller cannot forge
-     * additional log lines by embedding newlines in a URI, header or body. Every caller
-     * passes a value the servlet contract guarantees to be present, or one produced by
-     * {@link #extractBody}, so {@code value} is never {@code null}.
+     * Replaces control characters in request-derived values so that a caller cannot forge additional log lines by
+     * embedding newlines in a URI, header or body. Every caller passes a value the servlet contract guarantees to be
+     * present, or one produced by {@link #extractBody}, so {@code value} is never {@code null}.
      */
     private String sanitize(String value) {
         return CONTROL_CHARACTERS.matcher(value).replaceAll("_");

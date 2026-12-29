@@ -23,3 +23,5 @@ jobs:
     with:
       image: ilm/provisioning-rabbitmq
       cache-scope: provisioning-rabbitmq
+      build-args: |
+        VERSION=${{ github.ref_name }}

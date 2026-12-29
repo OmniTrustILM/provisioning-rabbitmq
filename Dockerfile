@@ -1,5 +1,5 @@
 # Build stage
-FROM maven:3.9.15-eclipse-temurin-21 AS build
+FROM maven:3.10.3-eclipse-temurin-21-noble AS build
 
 COPY src /home/app/src
 COPY pom.xml /home/app
@@ -44,7 +44,9 @@ COPY --from=optimize /javaruntime $JAVA_HOME
 
 LABEL org.opencontainers.image.authors="ILM <support@otilm.com>"
 
-# add non root user
+# add non root user and apply outstanding Alpine security updates on top of the base image;
+# VERSION changes per release, so a tag build never reuses a cached, outdated upgrade layer
+ARG VERSION
 RUN apk upgrade --no-cache \
     && addgroup --system --gid 10001 provisioning-rabbitmq \
     && adduser --system --home /opt/provisioning-rabbitmq --uid 10001 --ingroup provisioning-rabbitmq provisioning-rabbitmq

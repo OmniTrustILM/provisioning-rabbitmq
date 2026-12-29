@@ -5,6 +5,7 @@ import ch.qos.logback.classic.Logger;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,11 +17,11 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
-import java.nio.charset.StandardCharsets;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 @ExtendWith(OutputCaptureExtension.class)
 class RequestLoggingFilterTest {
@@ -33,8 +34,8 @@ class RequestLoggingFilterTest {
     }
 
     /**
-     * The filter only sees a request body once something downstream consumes the input
-     * stream, which in production is Spring MVC. This chain stands in for that.
+     * The filter only sees a request body once something downstream consumes the input stream, which in production is
+     * Spring MVC. This chain stands in for that.
      */
     private static FilterChain chainThatReadsRequestAndWrites(String responseBody, String responseContentType) {
         FilterChain chain = mock(FilterChain.class);
@@ -79,8 +80,7 @@ class RequestLoggingFilterTest {
 
         filter.doFilterInternal(request, response, chain);
 
-        assertThat(response.getHeader(RequestLoggingFilter.CORRELATION_ID_HEADER))
-                .isEqualTo("my-test-id-123");
+        assertThat(response.getHeader(RequestLoggingFilter.CORRELATION_ID_HEADER)).isEqualTo("my-test-id-123");
     }
 
     @Test
@@ -120,8 +120,9 @@ class RequestLoggingFilterTest {
         request.setContent("{\"proxyCode\":\"MY_PROXY\"}".getBytes(StandardCharsets.UTF_8));
         var response = new MockHttpServletResponse();
 
-        filter.doFilterInternal(request, response,
-                chainThatReadsRequestAndWrites("{\"status\":\"ok\"}", "application/json"));
+        filter
+                .doFilterInternal(request, response,
+                        chainThatReadsRequestAndWrites("{\"status\":\"ok\"}", "application/json"));
 
         assertThat(output)
                 .contains(">> POST /api/v1/proxies body={\"proxyCode\":\"MY_PROXY\"}")
@@ -226,9 +227,7 @@ class RequestLoggingFilterTest {
         assertThat(cachedLength[0])
                 .isLessThan(longBody.length())
                 .isLessThanOrEqualTo(RequestLoggingFilter.CONTENT_CACHE_LIMIT);
-        assertThat(output)
-                .contains("...<truncated>")
-                .doesNotContain("x".repeat(1001));
+        assertThat(output).contains("...<truncated>").doesNotContain("x".repeat(1001));
     }
 
     @Test
@@ -239,9 +238,7 @@ class RequestLoggingFilterTest {
 
         filter.doFilterInternal(request, response, mock(FilterChain.class));
 
-        assertThat(output)
-                .contains("format=helm_INFO forged log line")
-                .doesNotContain("helm\nINFO forged");
+        assertThat(output).contains("format=helm_INFO forged log line").doesNotContain("helm\nINFO forged");
     }
 
     @Test
@@ -257,9 +254,7 @@ class RequestLoggingFilterTest {
 
             filter.doFilterInternal(request, response, chainThatReadsRequestAndWrites(null, null));
 
-            assertThat(output)
-                    .doesNotContain("QUIET")
-                    .doesNotContain(">> POST /api/v1/proxies");
+            assertThat(output).doesNotContain("QUIET").doesNotContain(">> POST /api/v1/proxies");
         } finally {
             logger.setLevel(originalLevel);
         }

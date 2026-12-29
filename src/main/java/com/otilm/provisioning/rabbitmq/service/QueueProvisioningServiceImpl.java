@@ -24,8 +24,9 @@ public class QueueProvisioningServiceImpl implements QueueProvisioningService {
             rabbitAdminSupport.declareQueue(request.getName(), request.getProperties());
         } catch (AmqpException e) {
             if (containsPreconditionFailed(e)) {
-                log.warn("Queue '{}' already exists or has conflicting properties; preserving original AMQP exception in logs",
-                        request.getName(), e);
+                log
+                        .warn("Queue '{}' already exists or has conflicting properties; preserving original AMQP exception in logs",
+                                request.getName(), e);
                 throw new QueueAlreadyExistsException(request.getName());
             }
             throw e;
@@ -34,15 +35,14 @@ public class QueueProvisioningServiceImpl implements QueueProvisioningService {
         try {
             rabbitAdminSupport.declareBinding(request.getName(), request.getExchange(), request.getRoutingKey());
         } catch (AmqpException e) {
-            throw new AmqpException(
-                    ("Failed to bind queue '%s' to exchange '%s' with routing key '%s'; " +
-                            "queue may exist without the requested binding")
-                            .formatted(request.getName(), request.getExchange(), request.getRoutingKey()),
-                    e);
+            throw new AmqpException(("Failed to bind queue '%s' to exchange '%s' with routing key '%s'; "
+                    + "queue may exist without the requested binding")
+                    .formatted(request.getName(), request.getExchange(), request.getRoutingKey()), e);
         }
 
-        log.info("Provisioned queue '{}' with binding to exchange '{}' (routing key: '{}')",
-                request.getName(), request.getExchange(), request.getRoutingKey());
+        log
+                .info("Provisioned queue '{}' with binding to exchange '{}' (routing key: '{}')", request.getName(),
+                        request.getExchange(), request.getRoutingKey());
     }
 
     @Override

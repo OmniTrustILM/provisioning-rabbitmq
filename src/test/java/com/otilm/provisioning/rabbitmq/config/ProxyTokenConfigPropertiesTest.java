@@ -10,8 +10,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ProxyTokenConfigPropertiesTest {
 
     private static final String VALID_KEY = "test_signing_key_test_signing_key";
-    private static final Resource TEMPLATE =
-            new ClassPathResource("templates/rabbitmq.proxy_config.template");
+    private static final Resource TEMPLATE = new ClassPathResource("templates/rabbitmq.proxy_config.template");
 
     private static ProxyTokenConfigProperties properties(String signingKey) {
         return new ProxyTokenConfigProperties(signingKey, "proxy-config", 1, TEMPLATE);

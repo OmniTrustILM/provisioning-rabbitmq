@@ -6,7 +6,7 @@
     <parent>
         <groupId>com.otilm</groupId>
         <artifactId>dependencies</artifactId>
-        <version>1.4.2</version>
+        <version>2.21.0</version>
     </parent>
 
     <artifactId>provisioning-rabbitmq</artifactId>
@@ -26,14 +26,14 @@
         <!-- Application only hands control to Spring Boot and carries no logic of its own. -->
         <sonar.coverage.exclusions>**/generated-sources/**,**/Application.java</sonar.coverage.exclusions>
         <sonar.cpd.exclusions>**/generated-sources/**</sonar.cpd.exclusions>
-        <openapi-generator.version>7.21.0</openapi-generator.version>
+        <openapi-generator.version>7.29.0</openapi-generator.version>
         <jsonwebtoken.version>0.13.0</jsonwebtoken.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -58,12 +58,11 @@
         <dependency>
             <groupId>org.openapitools</groupId>
             <artifactId>jackson-databind-nullable</artifactId>
-            <version>0.2.10</version>
+            <version>0.2.13</version>
         </dependency>
         <dependency>
             <groupId>io.swagger.core.v3</groupId>
             <artifactId>swagger-annotations</artifactId>
-            <version>2.2.48</version>
         </dependency>
 
         <!-- Mustache templates -->
@@ -99,17 +98,22 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-webmvc-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>rabbitmq</artifactId>
+            <artifactId>testcontainers-rabbitmq</artifactId>
             <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.testcontainers</groupId>
-            <artifactId>junit-jupiter</artifactId>
+            <artifactId>testcontainers-junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
@@ -120,7 +124,6 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <executable>true</executable>
                     <includeSystemScope>true</includeSystemScope>
                 </configuration>
             </plugin>
@@ -167,9 +170,11 @@
                             <modelPackage>com.otilm.provisioning.rabbitmq.model</modelPackage>
                             <configOptions>
                                 <interfaceOnly>true</interfaceOnly>
-                                <useSpringBoot3>true</useSpringBoot3>
+                                <useSpringBoot4>true</useSpringBoot4>
                                 <useTags>true</useTags>
                                 <openApiNullable>false</openApiNullable>
+                                <generateJsonIncludeAnnotations>false</generateJsonIncludeAnnotations>
+                                <generateJsonSetterNullsAnnotations>false</generateJsonSetterNullsAnnotations>
                                 <skipDefaultInterface>false</skipDefaultInterface>
                             </configOptions>
                         </configuration>

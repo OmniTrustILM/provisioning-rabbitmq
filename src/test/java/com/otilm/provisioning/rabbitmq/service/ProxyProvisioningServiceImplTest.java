@@ -3,15 +3,14 @@ package com.otilm.provisioning.rabbitmq.service;
 import com.otilm.provisioning.rabbitmq.config.ProxyConfigProperties;
 import com.otilm.provisioning.rabbitmq.exception.QueueNotFoundException;
 import com.samskivert.mustache.Mustache;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.core.io.ByteArrayResource;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -36,18 +35,11 @@ class ProxyProvisioningServiceImplTest {
     void setUp() throws IOException {
         var template = new ByteArrayResource(
                 "helm install proxy --set token=\"{{token}}\"".getBytes(StandardCharsets.UTF_8));
-        var proxyConfig = new ProxyConfigProperties(
-                "amqp://rabbitmq:5672",
-                "proxy",
-                "secret",
-                EXCHANGE,
-                "core",
-                "coremessage.",
-                "proxymessage.",
-                template);
+        var proxyConfig = new ProxyConfigProperties("amqp://rabbitmq:5672", "proxy", "secret", EXCHANGE, "core",
+                "coremessage.", "proxymessage.", template);
 
-        service = new ProxyProvisioningServiceImpl(
-                rabbitAdminSupport, tokenGenerator, Mustache.compiler(), proxyConfig);
+        service = new ProxyProvisioningServiceImpl(rabbitAdminSupport, tokenGenerator, Mustache.compiler(),
+                proxyConfig);
     }
 
     @Test
@@ -86,14 +78,12 @@ class ProxyProvisioningServiceImplTest {
 
     @Test
     void getInstallationInstructionsRendersGeneratedToken() {
-        var expectedConfig = new ProxyConfigData(
-                "amqp://rabbitmq:5672", "proxy", "secret", "proxy-1", EXCHANGE);
+        var expectedConfig = new ProxyConfigData("amqp://rabbitmq:5672", "proxy", "secret", "proxy-1", EXCHANGE);
         when(rabbitAdminSupport.queueExists("proxy-1")).thenReturn(true);
         when(tokenGenerator.generateToken(expectedConfig)).thenReturn("generated-token");
 
         var result = service.getInstallationInstructions("proxy-1", "helm");
 
-        assertThat(result.getCommand().getShell())
-                .isEqualTo("helm install proxy --set token=\"generated-token\"");
+        assertThat(result.getCommand().getShell()).isEqualTo("helm install proxy --set token=\"generated-token\"");
     }
 }
