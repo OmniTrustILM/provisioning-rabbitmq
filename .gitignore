@@ -41,3 +41,6 @@ Thumbs.db
 *.swo
 *~
 bin/
+
+# Downloaded chart dependencies
+**/charts/*.tgz

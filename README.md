@@ -11,6 +11,8 @@
 *   [Configuration](#configuration)
 *   [Build and Run](#build-and-run)
 *   [Docker](#docker)
+*   [Helm chart](#helm-chart)
+*   [Release](#release)
 *   [Contributing](#contributing)
 *   [License](#license)
 
@@ -220,6 +222,23 @@ Or let Spring Boot manage its lifecycle by activating the `dev` profile, which e
 ```bash
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 ```
+
+## Helm chart
+
+The Helm chart `provisioning-rabbitmq` is in [`deploy/charts/provisioning-rabbitmq`](deploy/charts/provisioning-rabbitmq) and is published to `oci://hub.omnitrustregistry.com/ilm-helm/provisioning-rabbitmq`. Its [README](deploy/charts/provisioning-rabbitmq/README.md) describes the installation and the parameters.
+
+A push to `main` publishes the chart when it changed and its version ends in `-develop`. A pull request that changes the chart must have such a version, unless it is a release, see [Helm chart versioning](https://github.com/OmniTrustILM/.github/blob/main/CONTRIBUTING.md#helm-chart-versioning).
+
+## Release
+
+The image and the chart are released together, by one tag:
+
+1. Release the chart `messaging-rabbitmq` first if `deploy/charts/provisioning-rabbitmq/Chart.yaml` names a `-develop` version of it. A release chart may not depend on a development version.
+2. Create a branch whose name starts with `release`, such as `release/1.1.0`. The chart test accepts a release version only from such a branch.
+3. Set the new version in `pom.xml`, in the name of the JAR file under [Run locally](#run-locally), in `deploy/charts/provisioning-rabbitmq/Chart.yaml` (`version` and `appVersion`), in `deploy/charts/provisioning-rabbitmq/values.yaml` (`image.tag`) and in the `image.tag` row of the chart's README. Set the released version of `messaging-rabbitmq` in `Chart.yaml` and run `helm dependency update deploy/charts/provisioning-rabbitmq`, which updates `Chart.lock`.
+4. Merge the pull request and create the release with the tag `1.1.0` on the merge commit. The tag publishes the image and the chart.
+
+To release a change of the chart alone, remove only the `-develop` suffix from the chart's `version`, for example `1.0.0-6-develop` becomes `1.0.0-6`, in a pull request from a `release*` branch, and tag the merge commit with that version. If the chart names a `-develop` version of `messaging-rabbitmq`, release that chart first and update the dependency and `Chart.lock` as in steps 1 and 3. The tag also builds the image `1.0.0-6` from the same commit and moves the image tag `latest` to it, including application changes that are not released yet.
 
 ## Contributing
 
