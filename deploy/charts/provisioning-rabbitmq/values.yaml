@@ -38,10 +38,8 @@ global:
     secrets: []
 
 autoscaling:
+  # Leaves replicas out of the Deployment, for an autoscaler of your own. This chart does not render an autoscaler
   enabled: false
-  minReplicas: 1
-  maxReplicas: 100
-  targetCPUUtilizationPercentage: 80
 
 replicaCount: 1
 
@@ -134,6 +132,12 @@ javaOpts: ""
 podLabels: {}
 podAnnotations: {}
 podSecurityContext: {}
+
+nodeSelector: {}
+
+tolerations: []
+
+affinity: {}
 
 messaging:
   existingSecret: ""
